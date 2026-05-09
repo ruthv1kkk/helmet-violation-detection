@@ -101,7 +101,14 @@ export function getRuntimeMode(): DetectionMode {
 }
 
 export async function parseUpload(request: Request, source: "image" | "video"): Promise<UploadedAsset> {
-  const formData = await request.formData();
+  let formData: FormData;
+
+  try {
+    formData = await request.formData();
+  } catch {
+    throw new HttpError(400, `${source} detection expects multipart form data with a file field.`);
+  }
+
   const file = formData.get("file");
 
   if (!(file instanceof File)) {
